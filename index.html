@@ -1,44 +1,398 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>freebuff-static-lab — Pages test rig</title>
-<meta name="description" content="Minimal static server lab for GitHub Pages + Freebuff hooks." />
-<link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>freebuff</title>
+  <style>
+    :root {
+      --bg: #05070b;
+      --ink: #f3f5f8;
+      --muted: #6e7787;
+      --mint: #34d399;
+      --cyan: #38bdf8;
+      --font: ui-monospace, 'SFMono-Regular', 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink); font-family: var(--font);
+      user-select: none; -webkit-user-select: none;
+    }
+    canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: pointer; z-index: 1; }
+    #vignette {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse at 50% 46%, transparent 48%, rgba(3,4,8,0.82) 100%);
+    }
+    #top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+    .mark {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: rgba(243,245,248,0.86);
+      text-transform: lowercase; pointer-events: auto;
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--mint); box-shadow: 0 0 10px var(--mint);
+    }
+    #sfx {
+      pointer-events: auto; background: rgba(8, 11, 16, 0.72);
+      color: var(--muted); border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 10px; font-family: var(--font); font-size: 11px;
+      letter-spacing: 0.1em; cursor: pointer; transition: all 0.15s ease;
+    }
+    #sfx:hover, #sfx.on { color: var(--mint); border-color: rgba(52,211,153,0.55); }
+
+    #dock {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 11px;
+      pointer-events: none;
+    }
+    #cta {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 24px;
+      color: #04070a; background: var(--ink);
+      border: 1px solid rgba(255,255,255,0.9);
+      text-decoration: none; font-weight: 800; font-size: 12px; letter-spacing: 0.22em;
+      text-transform: uppercase;
+      box-shadow: 0 0 28px rgba(52, 211, 153, 0.22), 0 8px 30px rgba(0,0,0,0.65);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    #cta:hover {
+      transform: translateY(-2px);
+      background: var(--mint); border-color: var(--mint);
+      box-shadow: 0 0 36px rgba(52, 211, 153, 0.45), 0 10px 32px rgba(0,0,0,0.75);
+    }
+    #whisper {
+      font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
+      color: rgba(243, 245, 248, 0.45);
+      text-shadow: 0 2px 10px #000;
+      white-space: nowrap; transition: opacity 0.2s ease;
+    }
+    #whisper .m { color: var(--mint); }
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <p class="kicker">freebuff-static-lab · <span id="host"></span></p>
-  <h1>Static server test rig</h1>
-  <p class="lede">If you can read this on Pages <em>and</em> on <code>localhost:8080</code>, the hook-in works. Freebuff edits files here, pushes, Pages redeploys.</p>
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
 
-  <section class="card">
-    <h2>Live checks</h2>
-    <ul class="checks">
-      <li>DOM booted: <strong id="dom-check">…</strong></li>
-      <li><code>/api/health.json</code>: <strong id="api-check">…</strong></li>
-      <li>Deployed SHA: <code id="sha">local</code></li>
-    </ul>
-    <div class="row">
-      <button id="ping" type="button">Ping API</button>
-      <button id="break-it" type="button" class="ghost">Freebuff test button</button>
-    </div>
-    <p id="ping-out" class="mono" aria-live="polite"></p>
-  </section>
+  <header id="top">
+    <div class="mark"><span class="dot"></span>freebuff</div>
+    <button id="sfx" type="button" title="Audio">[♪]</button>
+  </header>
 
-  <section class="card">
-    <h2>How Freebuff hooks in</h2>
-    <ol>
-      <li><code>cd freebuff-static-lab &amp;&amp; freebuff</code> — reads <code>knowledge.md</code> + <code>AGENTS.md</code></li>
-      <li>Edit → <code>npm test</code> (smoke: serves <code>./</code>, asserts 200 + JSON)</li>
-      <li>Push to <code>main</code> → Actions deploys to Pages</li>
-      <li>Freebuff Cloud: connect the GitHub repo, same files, hosted preview</li>
-    </ol>
-  </section>
+  <div id="dock">
+    <a id="cta" href="https://freebuff.com/?ref=ref-60a4915f-e287-4bc4-a0ac-338f1051bfcf&via=rewards_link" target="_blank" rel="noopener noreferrer">GET FREEBUFF ↗</a>
+    <div id="whisper"><span class="m">$0</span> · ads pay · keep secrets local</div>
+  </div>
 
-  <footer>Student Pack rig · Pages + Codespaces + Freebuff · <a href="./404.html">404 probe</a></footer>
-</main>
-<script src="./app.js" type="module"></script>
+  <script src="./vendor/three.min.js"></script>
+  <script>
+    // Subtle Web Audio terminal chime (muted until user clicks [♪])
+    let audioOn = false, actx = null;
+    const sfxBtn = document.getElementById('sfx');
+    sfxBtn.addEventListener('click', () => {
+      audioOn = !audioOn;
+      sfxBtn.classList.toggle('on', audioOn);
+      if (audioOn && !actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioOn) chime(520);
+    });
+    function chime(freq) {
+      if (!audioOn || !actx) return;
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.48, actx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.06, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.22);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.23);
+    }
+
+    const WHISPERS = [
+      '<span class="m">$0</span> · ads pay · keep secrets local',
+      '<span class="m">apache-2.0</span> · cli · web · desktop',
+      '<span class="m">no card</span> · no rent · no lock-in'
+    ];
+    let wIdx = 0;
+    const whisperEl = document.getElementById('whisper');
+
+    const canvas = document.getElementById('gl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070b);
+    scene.fog = new THREE.FogExp2(0x05070b, 0.068);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, 0.85, 6.8);
+    camera.lookAt(0, 0.05, 0);
+
+    // Architectural studio lighting (ratgames-tier restraint: crisp ivory key + emerald fill + cool rim)
+    scene.add(new THREE.AmbientLight(0x1a2230, 0.9));
+    const keyLight = new THREE.DirectionalLight(0xf3f7ff, 1.6);
+    keyLight.position.set(3.2, 5.0, 4.5);
+    scene.add(keyLight);
+    const mintLight = new THREE.PointLight(0x34d399, 3.2, 15);
+    mintLight.position.set(0, -1.35, 1.8);
+    scene.add(mintLight);
+    const rimLight = new THREE.PointLight(0x38bdf8, 2.2, 16);
+    rimLight.position.set(-3.6, 2.4, -2.5);
+    scene.add(rimLight);
+
+    // =====================================================
+    // 1) CUSTOM GLSL REFLECTIVE TERMINAL FLOOR SHADER
+    // =====================================================
+    const floorUniforms = {
+      uTime: { value: 0 },
+      uPulse: { value: 0 }
+    };
+    const floorMat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: floorUniforms,
+      vertexShader: `
+        varying vec3 vW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vW = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying vec3 vW;
+        uniform float uTime;
+        uniform float uPulse;
+        void main() {
+          float r = length(vW.xz);
+          // Crisp low-poly architectural grid lines
+          vec2 g = abs(fract(vW.xz * 0.95 - 0.5) - 0.5) / fwidth(vW.xz * 0.95);
+          float line = 1.0 - min(min(g.x, g.y), 1.0);
+          // Concentric radar / shockwave ripple from pedestal
+          float ring = smoothstep(0.08, 0.0, abs(r - (1.0 - uPulse) * 6.5)) * uPulse;
+          float glow = exp(-r * 0.48);
+          float fade = smoothstep(14.0, 1.2, r);
+          vec3 base = vec3(0.025, 0.032, 0.048);
+          vec3 mint = vec3(0.20, 0.83, 0.60);
+          vec3 cyan = vec3(0.22, 0.74, 0.97);
+          vec3 col = base + mix(cyan, mint, glow) * (line * 0.24 + glow * 0.16 + ring * 0.55);
+          gl_FragColor = vec4(col, fade * 0.92);
+        }
+      `
+    });
+    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), floorMat);
+    floorMesh.rotation.x = -Math.PI * 0.5;
+    floorMesh.position.y = -1.72;
+    scene.add(floorMesh);
+
+    // =====================================================
+    // 2) ARCHITECTURAL MONOLITH PILLARS IN THE FOG (RAT-GAMES ROOM DEPTH)
+    // =====================================================
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x0b0e15, roughness: 0.85, metalness: 0.18, flatShading: true });
+    const pillarEdge = new THREE.LineBasicMaterial({ color: 0x1d2738, transparent: true, opacity: 0.6 });
+    [[-5.2, -5.5], [-2.8, -7.8], [2.8, -7.8], [5.2, -5.5]].forEach(([px, pz]) => {
+      const pg = new THREE.BoxGeometry(1.15, 7.2, 1.15);
+      const pm = new THREE.Mesh(pg, pillarMat);
+      pm.position.set(px, 1.88, pz);
+      pm.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), pillarEdge));
+      scene.add(pm);
+    });
+
+    // =====================================================
+    // 3) OCTAGONAL LOW-POLY PEDESTAL + PHOSPHOR HALO RING
+    // =====================================================
+    const pedGroup = new THREE.Group();
+    pedGroup.position.set(0, -1.72, 0);
+    scene.add(pedGroup);
+
+    const pedMat = new THREE.MeshStandardMaterial({ color: 0x10141d, roughness: 0.62, metalness: 0.42, flatShading: true });
+    const pedEdge = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.45 });
+    const pedBaseGeo = new THREE.CylinderGeometry(1.45, 1.72, 0.36, 8);
+    const pedBase = new THREE.Mesh(pedBaseGeo, pedMat);
+    pedBase.position.y = 0.18;
+    pedBase.add(new THREE.LineSegments(new THREE.EdgesGeometry(pedBaseGeo), pedEdge));
+    pedGroup.add(pedBase);
+
+    const pedRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.36, 0.024, 6, 8),
+      new THREE.MeshBasicMaterial({ color: 0x34d399 })
+    );
+    pedRing.rotation.x = Math.PI * 0.5;
+    pedRing.position.y = 0.37;
+    pedGroup.add(pedRing);
+
+    // =====================================================
+    // 4) CUSTOM GLSL ANODIZED OBSIDIAN / IVORY FRESNEL SHADER FOR THE REAL FREEBUFF LOGO
+    // =====================================================
+    const logoUniforms = {
+      uTime: { value: 0 },
+      uPulse: { value: 0 }
+    };
+    function makeBrandShader(baseHex, accentHex, fresnelAmt) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: logoUniforms.uTime,
+          uPulse: logoUniforms.uPulse,
+          uBase: { value: new THREE.Color(baseHex) },
+          uAccent: { value: new THREE.Color(accentHex) },
+          uFres: { value: fresnelAmt }
+        },
+        vertexShader: `
+          varying vec3 vViewPos;
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vec4 mv = viewMatrix * wp;
+            vViewPos = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          precision highp float;
+          varying vec3 vViewPos;
+          varying vec3 vWorldPos;
+          uniform float uTime;
+          uniform float uPulse;
+          uniform vec3 uBase;
+          uniform vec3 uAccent;
+          uniform float uFres;
+          void main() {
+            // Crisp flat-shaded facet normals
+            vec3 N = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));
+            vec3 V = normalize(vViewPos);
+            vec3 L1 = normalize(vec3(0.55, 0.85, 0.9));
+            vec3 L2 = normalize(vec3(-0.75, -0.35, 0.55));
+            float diff1 = max(dot(N, L1), 0.0);
+            float diff2 = max(dot(N, L2), 0.0);
+            vec3 H = normalize(L1 + V);
+            float spec = pow(max(dot(N, H), 0.0), 36.0);
+            float fres = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+
+            // Subtle traveling phosphor sweep across the matte ivory facets
+            float sweep = smoothstep(0.92, 1.0, sin(vWorldPos.y * 2.2 - uTime * 2.1 + vWorldPos.x * 0.8));
+
+            vec3 col = uBase * (0.42 + diff1 * 0.62) + vec3(0.22, 0.74, 0.97) * diff2 * 0.16;
+            col += uAccent * (fres * uFres + sweep * 0.45 + uPulse * 0.55);
+            col += vec3(1.0) * spec * 0.65;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+    }
+
+    const ivoryMat = makeBrandShader(0xeef2f7, 0x34d399, 0.72);
+    const slateMat = makeBrandShader(0x161d29, 0x38bdf8, 0.95);
+    const mintEdge = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.72 });
+    const inkEdge  = new THREE.LineBasicMaterial({ color: 0x05070b, transparent: true, opacity: 0.85 });
+
+    // =====================================================
+    // 5) SINGLE LOW-POLY 3D FREEBUFF STEPPED-"F" MARK (EXACT OFFICIAL LOGO SILHOUETTE)
+    // =====================================================
+    const logoRoot = new THREE.Group();
+    logoRoot.position.set(0, 0.25, 0);
+    scene.add(logoRoot);
+
+    function bar(w, h, d, mat, pos, edge) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(pos[0], pos[1], pos[2]);
+      if (edge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edge));
+      logoRoot.add(m);
+      return m;
+    }
+
+    // Official Freebuff nested double-stepped "F" mark:
+    // Outer crisp matte-ivory L-frame (vertical spine + full top bar)
+    bar(0.42, 2.24, 0.46, ivoryMat, [-0.68, 0.0, 0], inkEdge);
+    bar(1.36, 0.42, 0.46, ivoryMat, [0.21, 0.91, 0], inkEdge);
+    // Inner nested Freebuff step (signature second corner tucked cleanly inside)
+    bar(0.38, 1.02, 0.50, slateMat, [-0.08, -0.61, 0.04], mintEdge);
+    bar(1.16, 0.36, 0.50, ivoryMat, [0.31, 0.08, 0.04], mintEdge);
+    // Subtle glowing emerald terminal cursor block hovering at bottom-right of the F
+    const cursorGeo = new THREE.BoxGeometry(0.32, 0.38, 0.32);
+    const cursorMesh = new THREE.Mesh(cursorGeo, new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+    cursorMesh.position.set(0.66, -0.92, 0.04);
+    logoRoot.add(cursorMesh);
+
+    // Subtle rising terminal phosphor motes (clean & atmospheric)
+    const moteCount = 42;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      const a = (i / moteCount) * Math.PI * 2;
+      const rad = 1.4 + (i % 5) * 0.72;
+      motePos[i * 3] = Math.cos(a) * rad;
+      motePos[i * 3 + 1] = -1.6 + (i % 9) * 0.45;
+      motePos[i * 3 + 2] = Math.sin(a) * rad;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(
+      moteGeo,
+      new THREE.PointsMaterial({ color: 0x34d399, size: 0.055, transparent: true, opacity: 0.65 })
+    );
+    scene.add(motes);
+
+    let mx = 0, my = 0, pulse = 0;
+    window.addEventListener('pointermove', (e) => {
+      mx = (e.clientX / window.innerWidth) * 2 - 1;
+      my = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+    canvas.addEventListener('click', () => {
+      pulse = 1.0;
+      chime(440 + (wIdx * 90));
+      wIdx = (wIdx + 1) % WHISPERS.length;
+      whisperEl.innerHTML = WHISPERS[wIdx];
+    });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      pulse = Math.max(0, pulse - dt * 1.4);
+
+      floorUniforms.uTime.value = t;
+      floorUniforms.uPulse.value = pulse;
+      logoUniforms.uTime.value = t;
+      logoUniforms.uPulse.value = pulse;
+
+      // Smooth architectural float + mouse parallax
+      const targetY = mx * 0.42 + Math.sin(t * 0.5) * 0.24 + pulse * 0.85;
+      const targetX = -my * 0.2 + Math.sin(t * 0.7) * 0.05;
+      logoRoot.rotation.y += (targetY - logoRoot.rotation.y) * 0.07;
+      logoRoot.rotation.x += (targetX - logoRoot.rotation.x) * 0.07;
+      logoRoot.position.y = 0.26 + Math.sin(t * 1.45) * 0.11 + pulse * 0.1;
+
+      // Blinking terminal cursor
+      cursorMesh.visible = Math.floor(t * 2.2) % 2 === 0 || pulse > 0.2;
+      mintLight.intensity = 3.0 + Math.sin(t * 2.0) * 0.4 + pulse * 2.8;
+      pedRing.rotation.z = t * 0.15;
+
+      // Gentle upward drift for phosphor motes
+      const arr = moteGeo.attributes.position.array;
+      for (let i = 0; i < moteCount; i++) {
+        arr[i * 3 + 1] += dt * 0.24;
+        if (arr[i * 3 + 1] > 2.6) arr[i * 3 + 1] = -1.6;
+      }
+      moteGeo.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+    tick();
+  </script>
 </body>
 </html>

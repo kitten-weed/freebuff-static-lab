@@ -22,8 +22,19 @@ try {
   const index = await fetch(`http://localhost:${PORT}/`);
   if (index.status !== 200) fail(`index -> ${index.status}`);
   const html = await index.text();
-  if (!html.includes("freebuff-static-lab")) fail("index missing marker");
-  ok("index 200 + marker");
+  if (!html.includes("<title>freebuff</title>")) fail("index missing marker (title)");
+  if (!html.includes('id="cta"')) fail("index missing marker (cta)");
+  if (!html.includes("./vendor/three.min.js")) fail("index missing three.js script tag");
+  ok("index 200 + freebuff promo markers");
+
+  const three = await fetch(`http://localhost:${PORT}/vendor/three.min.js`);
+  if (three.status !== 200) fail(`vendor/three.min.js -> ${three.status}`);
+  const type = three.headers.get("content-type") || "";
+  if (!type.includes("javascript")) fail(`three.min.js content-type "${type}"`);
+  const lib = await three.text();
+  if (lib.length < 500000) fail(`three.min.js truncated (${lib.length} bytes)`);
+  if (!lib.includes("Three.js Authors")) fail("three.min.js missing license header");
+  ok("vendor/three.min.js served as javascript (r128)");
 
   const api = await fetch(`http://localhost:${PORT}/api/health.json`);
   if (api.status !== 200) fail(`api -> ${api.status}`);
