@@ -51,7 +51,10 @@ try {
 
   const missing = await fetch(`http://localhost:${PORT}/nope-${Date.now()}`);
   if (missing.status !== 404) fail(`404 probe -> ${missing.status}`);
-  ok("404 fallback");
+  const notFound = await missing.text();
+  if (!notFound.includes("<style>")) fail("404 page is not self-contained (no inline style)");
+  if (notFound.includes("styles.css")) fail("404 page depends on an external stylesheet");
+  ok("404 fallback (self-contained)");
 } catch (e) {
   fail(e.message);
 }
