@@ -1,5 +1,6 @@
 // Smoke test: boot serve.cjs on an ephemeral port, assert 200s + JSON probe.
 import { spawn } from "child_process";
+import { statSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -32,9 +33,15 @@ try {
   const type = three.headers.get("content-type") || "";
   if (!type.includes("javascript")) fail(`three.min.js content-type "${type}"`);
   const lib = await three.text();
-  if (lib.length < 500000) fail(`three.min.js truncated (${lib.length} bytes)`);
+  const onDisk = statSync(join(HERE, "vendor/three.min.js")).size;
+  if (Buffer.byteLength(lib) !== onDisk)
+    fail(`three.min.js served ${Buffer.byteLength(lib)} of ${onDisk} bytes`);
   if (!lib.includes("Three.js Authors")) fail("three.min.js missing license header");
-  ok("vendor/three.min.js served as javascript (r128)");
+  ok(`vendor/three.min.js served whole (${onDisk} bytes)`);
+
+  const icon = await fetch(`http://localhost:${PORT}/favicon.ico`);
+  if (icon.status !== 200) fail(`favicon.ico -> ${icon.status}`);
+  ok("favicon.ico 200");
 
   const api = await fetch(`http://localhost:${PORT}/api/health.json`);
   if (api.status !== 200) fail(`api -> ${api.status}`);
