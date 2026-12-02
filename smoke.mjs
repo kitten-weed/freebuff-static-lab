@@ -29,14 +29,14 @@ try {
   if (html.includes('name="robots"')) fail("index still tells crawlers to stay away");
   if (!html.includes('rel="canonical" href="https://kittenw33d.freebuff.site/"'))
     fail("index missing canonical URL");
-  if (!html.includes('property="og:image" content="https://kittenw33d.freebuff.site/og.png?v=2"'))
+  if (!html.includes('property="og:image" content="https://kittenw33d.freebuff.site/og.png?v=3"'))
     fail("index missing absolute og:image");
   if (!html.includes('name="twitter:card" content="summary_large_image"'))
     fail("index missing twitter card");
   if (!html.includes('href="https://kitten-weed.github.io/ratgames/"'))
     fail("index lost the ratgames link");
-  for (const href of ["/icon.svg?v=2", "/apple-touch-icon.png?v=2", "/site.webmanifest?v=2"])
-    if (!html.includes(href)) fail(`index missing icon wiring (${href})`);
+  for (const href of ["favicon.ico?v=3", "icon.svg?v=3", "apple-touch-icon.png?v=3", "site.webmanifest?v=3"])
+    if (!html.includes(`href="${href}"`)) fail(`index missing relative icon wiring (${href})`);
   if (!html.includes('id="cta"')) fail("index missing marker (cta)");
   if (!html.includes("./vendor/three.min.js")) fail("index missing three.js script tag");
   ok("index 200 + freebuff promo and listing metadata");
@@ -54,7 +54,10 @@ try {
 
   const icon = await fetch(`http://localhost:${PORT}/favicon.ico`);
   if (icon.status !== 200) fail(`favicon.ico -> ${icon.status}`);
-  ok("favicon.ico 200");
+  const ico = Buffer.from(await icon.arrayBuffer());
+  if (ico.toString("hex", 0, 4) !== "00000100") fail("favicon.ico is not an ICO");
+  if (ico.readUInt16LE(4) < 1) fail("favicon.ico has no images");
+  ok(`favicon.ico 200 + ${ico.readUInt16LE(4)} sizes`);
 
   const svg = await fetch(`http://localhost:${PORT}/icon.svg`);
   if (svg.status !== 200) fail(`icon.svg -> ${svg.status}`);
@@ -64,14 +67,24 @@ try {
 
   const touch = await fetch(`http://localhost:${PORT}/apple-touch-icon.png`);
   if (touch.status !== 200) fail(`apple-touch-icon.png -> ${touch.status}`);
-  ok("apple-touch-icon.png 200");
+  const touchPng = Buffer.from(await touch.arrayBuffer());
+  if (touchPng.toString("hex", 0, 8) !== "89504e470d0a1a0a")
+    fail("apple-touch-icon.png is not a PNG");
+  if (touchPng.readUInt32BE(16) !== 180 || touchPng.readUInt32BE(20) !== 180)
+    fail(`apple-touch-icon.png is ${touchPng.readUInt32BE(16)}x${touchPng.readUInt32BE(20)}, want 180x180`);
+  ok("apple-touch-icon.png 200 + 180x180 PNG");
 
   const manifest = await fetch(`http://localhost:${PORT}/site.webmanifest`);
   if (manifest.status !== 200) fail(`site.webmanifest -> ${manifest.status}`);
+  const manifestType = manifest.headers.get("content-type") || "";
+  if (!manifestType.includes("manifest+json"))
+    fail(`site.webmanifest content-type "${manifestType}"`);
   const app = await manifest.json();
   if (!String(app.name).startsWith("freebuff")) fail("manifest name is not freebuff");
   if (!Array.isArray(app.icons) || app.icons.length < 2) fail("manifest is missing icons");
-  ok("site.webmanifest 200 + named icons");
+  if (app.icons.some((i) => String(i.src).startsWith("/")))
+    fail("manifest icons use root-relative paths (breaks the Pages mirror)");
+  ok("site.webmanifest 200 + manifest+json + relative icons");
 
   const og = await fetch(`http://localhost:${PORT}/og.png`);
   if (og.status !== 200) fail(`og.png -> ${og.status}`);
@@ -101,6 +114,8 @@ try {
   if (!notFound.includes("<style>")) fail("404 page is not self-contained (no inline style)");
   if (notFound.includes("styles.css")) fail("404 page depends on an external stylesheet");
   if (!notFound.includes("<title>404 — freebuff</title>")) fail("404 page title is not branded");
+  if (!notFound.includes('href="https://kittenw33d.freebuff.site/"'))
+    fail("404 page does not link back to the canonical site");
   ok("404 fallback (self-contained, branded)");
 } catch (e) {
   fail(e.message);

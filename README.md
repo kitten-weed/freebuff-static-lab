@@ -1,6 +1,6 @@
 # freebuff — the $0 coding agent
 
-A low-poly WebGL terminal altar for [freebuff](https://freebuff.com/), live at **https://kittenw33d.freebuff.site** and listed in the Freebuff community. Zero-build: plain HTML, one vendored Three.js file, no dependencies.
+A low-poly WebGL terminal altar for [freebuff](https://freebuff.com/), live at **https://kittenw33d.freebuff.site**, with a Freebuff community listing submitted by the author. Zero-build: plain HTML, one vendored Three.js file, no dependencies.
 
 ![freebuff terminal altar](og.png)
 
@@ -8,7 +8,7 @@ This repo also carries the GitHub Pages + Freebuff Sites test rig (Student Pack)
 
 ## Live page
 
-The root page is the Freebuff terminal-altar promo (`index.html` + vendored `vendor/three.min.js`, r128). It is live at **https://kittenw33d.freebuff.site** (Freebuff Sites) and listed in the Freebuff community.
+The root page is the Freebuff terminal-altar promo (`index.html` + vendored `vendor/three.min.js`, r128). It is live at **https://kittenw33d.freebuff.site** (Freebuff Sites), and its community listing has been submitted. The public feed may show it only after review; the listing fields themselves live in the Sites Publish panel.
 
 Share metadata is wired for the listing: `og.png` (1200×630 OG/Twitter card), `icon.svg` + `favicon.ico` + `apple-touch-icon.png` + 192/512 PNG icons, and `site.webmanifest`. `social-preview.png` (1280×640) is ready for the GitHub repo's **Settings → Social preview**.
 
@@ -23,7 +23,7 @@ GitHub Pages mirrors the same files on push to `main` via `pages.yml`; those run
 ```bash
 cd ~/Desktop/freebuff-static-lab
 npm start          # http://localhost:8080
-npm test           # smoke: index 200, api ok, 404 fallback
+npm test           # smoke: metadata, icons, manifest, three.js, api, 404
 ```
 
 Freebuff:
@@ -49,7 +49,14 @@ Use this in the Freebuff Sites **Publish → Community listing** panel (or where
 - **Category:** Tools (choose Creative instead if you want to present it as a 3D art piece)
 - **Tags:** `freebuff`, `coding-agent`, `threejs`, `webgl`, `terminal`
 
-For the GitHub repo **About** panel: set the website to the live URL above and use the same pitch; the repo image is **Settings → Social preview** → upload `social-preview.png`.
+### GitHub repo About (copy/paste)
+
+- **Description:** `A low-poly WebGL terminal altar for freebuff — the $0 coding agent.`
+- **Website:** `https://kittenw33d.freebuff.site/`
+- **Topics:** `freebuff`, `coding-agent`, `threejs`, `webgl`, `static-site`, `promo`
+- **Social preview:** repo **Settings → Social preview** → upload `social-preview.png` (1280×640). GitHub does not expose social-preview uploads through its API, so this one is a browser step.
+
+The repo name (`freebuff-static-lab`) is deliberately left alone: renaming it changes the Pages and clone URLs. The README title and About panel carry the product name instead.
 
 ## What's inside (bells)
 
