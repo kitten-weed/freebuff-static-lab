@@ -40,6 +40,12 @@ freebuff --trust-agents  # CI / non-interactive (repo .agents + mcp.json)
 2. Push to `main` → workflow `pages.yml` deploys `./` (with `GITHUB_SHA` stamped into `api/health.json`). URL: `https://<user>.github.io/freebuff-static-lab/`.
 3. **Enforce HTTPS** in Pages settings once DNS settles. Custom domain: copy `CNAME.example` → `CNAME`, add domain in Pages settings.
 
+## Live listing
+
+Public page: **https://freebuff.com/community/p/01a2350c-fb47-75c7-afbe-abc502f78834**
+
+As of 2026-12-02 the auto-generated listing still reads **“freebuff referral landing page”**, with the blurb *“A single-screen 3D animated “freebuff” logo with a rotating tagline and a referral link out to freebuff.com. There is nothing to play or use here.”*, category **Business**, and tags `referral`, `landing-page`, `shader`, `animation`. Those fields live on the listing record, not in this repo: update them in the Sites **Publish** panel with the copy below. The site's head metadata does not rewrite an existing listing.
+
 ## Listing copy
 
 Use this in the Freebuff Sites **Publish → Community listing** panel (or wherever the listing fields are editable):
@@ -57,6 +63,12 @@ Use this in the Freebuff Sites **Publish → Community listing** panel (or where
 - **Social preview:** repo **Settings → Social preview** → upload `social-preview.png` (1280×640). GitHub does not expose social-preview uploads through its API, so this one is a browser step.
 
 The repo name (`freebuff-static-lab`) is deliberately left alone: renaming it changes the Pages and clone URLs. The README title and About panel carry the product name instead.
+
+### Handoff checklist
+
+- [ ] Replace the four live-listing fields with the copy above.
+- [ ] Set the GitHub **About** description, website and topics; upload `social-preview.png` as the social preview.
+- [ ] Re-open the public listing and confirm the new title and blurb.
 
 ## What's inside (bells)
 
