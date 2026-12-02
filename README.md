@@ -2,6 +2,16 @@
 
 Student Pack static playground: push to `main` → Pages URL. Freebuff edits here locally or via Cloud.
 
+## Live page
+
+The root page is the Freebuff terminal-altar promo (`index.html` + vendored `vendor/three.min.js`, r128). It is live at **https://static-lab-hwxyxq.freebuff.site** (Freebuff Sites).
+
+```bash
+node sites/build.mjs    # assembles sites-build/ for the Sites deploy
+```
+
+GitHub Pages mirrors the same files on push to `main` via `pages.yml`; those runs are currently blocked by a billing lock on the account.
+
 ## Quick start
 
 ```bash
