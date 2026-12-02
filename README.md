@@ -1,10 +1,16 @@
-# freebuff-static-lab — GitHub Pages + Freebuff test rig
+# freebuff — the $0 coding agent
 
-Student Pack static playground: push to `main` → Pages URL. Freebuff edits here locally or via Cloud.
+A low-poly WebGL terminal altar for [freebuff](https://freebuff.com/), live at **https://kittenw33d.freebuff.site** and listed in the Freebuff community. Zero-build: plain HTML, one vendored Three.js file, no dependencies.
+
+![freebuff terminal altar](og.png)
+
+This repo also carries the GitHub Pages + Freebuff Sites test rig (Student Pack): push to `main` → Pages URL. Freebuff edits here locally or via Cloud.
 
 ## Live page
 
-The root page is the Freebuff terminal-altar promo (`index.html` + vendored `vendor/three.min.js`, r128). It is live at **https://static-lab-hwxyxq.freebuff.site** (Freebuff Sites).
+The root page is the Freebuff terminal-altar promo (`index.html` + vendored `vendor/three.min.js`, r128). It is live at **https://kittenw33d.freebuff.site** (Freebuff Sites) and listed in the Freebuff community.
+
+Share metadata is wired for the listing: `og.png` (1200×630 OG/Twitter card), `icon.svg` + `favicon.ico` + `apple-touch-icon.png` + 192/512 PNG icons, and `site.webmanifest`. `social-preview.png` (1280×640) is ready for the GitHub repo's **Settings → Social preview**.
 
 ```bash
 node sites/build.mjs    # assembles sites-build/ for the Sites deploy
@@ -34,6 +40,17 @@ freebuff --trust-agents  # CI / non-interactive (repo .agents + mcp.json)
 2. Push to `main` → workflow `pages.yml` deploys `./` (with `GITHUB_SHA` stamped into `api/health.json`). URL: `https://<user>.github.io/freebuff-static-lab/`.
 3. **Enforce HTTPS** in Pages settings once DNS settles. Custom domain: copy `CNAME.example` → `CNAME`, add domain in Pages settings.
 
+## Listing copy
+
+Use this in the Freebuff Sites **Publish → Community listing** panel (or wherever the listing fields are editable):
+
+- **Title:** `freebuff — the $0 coding agent`
+- **Description:** `A low-poly WebGL terminal altar for freebuff — the coding agent that edits your repo, runs the tests and ships, paid for by ads instead of your card. Click the pedestal, keep your secrets local, and code for $0.`
+- **Category:** Tools (choose Creative instead if you want to present it as a 3D art piece)
+- **Tags:** `freebuff`, `coding-agent`, `threejs`, `webgl`, `terminal`
+
+For the GitHub repo **About** panel: set the website to the live URL above and use the same pitch; the repo image is **Settings → Social preview** → upload `social-preview.png`.
+
 ## What's inside (bells)
 
 | Bell | File |
@@ -43,6 +60,8 @@ freebuff --trust-agents  # CI / non-interactive (repo .agents + mcp.json)
 | PR preview artifact | `ci.yml` upload-artifact |
 | Local zero-dep server | `serve.cjs` |
 | Smoke test | `smoke.mjs` |
+| Share card | `og.png`, `social-preview.png` |
+| Icons + install metadata | `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` |
 | Freebuff context | `knowledge.md`, `AGENTS.md`, `.agents/mcp.json` |
 | Codespaces (Student Pro) | `.devcontainer/devcontainer.json` |
 | Dependabot + security | `.github/dependabot.yml`, `SECURITY.md` |

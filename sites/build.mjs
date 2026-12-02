@@ -7,7 +7,18 @@ import { fileURLToPath } from "url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "sites-build");
 const PUBLIC = join(OUT, "public");
-const ASSETS = ["index.html", "404.html", "favicon.ico"];
+const ASSETS = [
+  "index.html",
+  "404.html",
+  "favicon.ico",
+  "icon.svg",
+  "site.webmanifest",
+  "og.png",
+  "social-preview.png",
+  "icon-192.png",
+  "icon-512.png",
+  "apple-touch-icon.png",
+];
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(PUBLIC, "vendor"), { recursive: true });

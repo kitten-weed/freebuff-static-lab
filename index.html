@@ -2,9 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>freebuff</title>
+  <title>freebuff — the $0 coding agent</title>
+  <meta name="description" content="A low-poly terminal altar for freebuff — the $0 coding agent. Ads pay the bill, secrets stay local. Code, build and deploy without a card.">
+  <meta name="author" content="kitten-weed">
+  <meta name="theme-color" content="#05070b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://kittenw33d.freebuff.site/">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg?v=2">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="/site.webmanifest?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="freebuff">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="freebuff — the $0 coding agent">
+  <meta property="og:description" content="A low-poly terminal altar for freebuff — the $0 coding agent. Ads pay the bill, secrets stay local.">
+  <meta property="og:url" content="https://kittenw33d.freebuff.site/">
+  <meta property="og:image" content="https://kittenw33d.freebuff.site/og.png?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="freebuff wordmark and mint cursor beside a glowing stepped-F mark on a dark terminal grid">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="freebuff — the $0 coding agent">
+  <meta name="twitter:description" content="A low-poly terminal altar for freebuff — the $0 coding agent. Ads pay the bill, secrets stay local.">
+  <meta name="twitter:image" content="https://kittenw33d.freebuff.site/og.png?v=2">
+  <meta name="twitter:image:alt" content="freebuff wordmark and mint cursor beside a glowing stepped-F mark on a dark terminal grid">
   <style>
     :root {
       --bg: #05070b;
@@ -38,9 +61,13 @@
       text-transform: lowercase; pointer-events: auto;
     }
     .dot {
-      width: 6px; height: 6px; border-radius: 50%;
+      position: relative; display: block; width: 6px; height: 6px; border-radius: 50%;
       background: var(--mint); box-shadow: 0 0 10px var(--mint);
+      text-decoration: none;
     }
+    .dot::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+    .dot:hover, .dot:focus-visible { box-shadow: 0 0 14px var(--mint), 0 0 26px rgba(52, 211, 153, 0.55); }
+    .dot:focus-visible { outline: 1px solid var(--mint); outline-offset: 4px; }
     #sfx {
       pointer-events: auto; background: rgba(8, 11, 16, 0.72);
       color: var(--muted); border: 1px solid rgba(255,255,255,0.12);
@@ -77,6 +104,7 @@
       white-space: nowrap; transition: opacity 0.2s ease;
     }
     #whisper .m { color: var(--mint); }
+    #cta:focus-visible, #sfx:focus-visible { outline: 1px solid var(--mint); outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -84,7 +112,8 @@
   <div id="vignette"></div>
 
   <header id="top">
-    <div class="mark"><span class="dot"></span>freebuff</div>
+    <!-- semi-secret door: https://kitten-weed.github.io/ratgames/ -->
+    <div class="mark"><a class="dot" href="https://kitten-weed.github.io/ratgames/" target="_blank" rel="noopener me" title="kitten-weed" aria-label="kitten-weed — ratgames"></a>freebuff</div>
     <button id="sfx" type="button" title="Audio">[♪]</button>
   </header>
 
